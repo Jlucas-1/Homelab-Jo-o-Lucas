@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HomeLab · João Lucas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:#f7f3ec;--bg2:#ede8df;--surface:#ffffff;--surface2:#faf8f4;
+      --border:#e4ddd2;--border2:#d4cdc2;--text:#1a1a18;--text2:#5a5650;
+      --muted:#a09890;--accent:#1a1a18;--accent-fg:#f7f3ec;
+      --todo-c:#e8f4e8;--todo-b:#b8d8b8;--cron-c:#e8eef8;--cron-b:#b8c8e8;
+      --livro-c:#fef3e2;--livro-b:#f0d49a;--filme-c:#fce8f0;--filme-b:#e8b0c8;
+      --link-c:#edf0fe;--link-b:#b8c0f0;--nota-c:#f0ece4;--nota-b:#d0c8b8;
+      --radius:14px;--radius-sm:8px;
+      --shadow:0 1px 3px rgba(0,0,0,0.06),0 4px 16px rgba(0,0,0,0.04);
+      --shadow-md:0 2px 8px rgba(0,0,0,0.08),0 8px 32px rgba(0,0,0,0.06);
+      --transition:0.18s cubic-bezier(0.4,0,0.2,1);
+      --sidebar-w:240px;--font:'Nunito',sans-serif;
+    }
+    [data-theme="dark"] {
+      --bg:#141412;--bg2:#1c1b18;--surface:#242320;--surface2:#1e1d1a;
+      --border:#2e2d28;--border2:#3a3830;--text:#f0ece4;--text2:#a09880;
+      --muted:#605e55;--accent:#f0ece4;--accent-fg:#1a1a18;
+      --todo-c:#1a2a1a;--todo-b:#2a4a2a;--cron-c:#1a1e2e;--cron-b:#2a3050;
+      --livro-c:#2a2010;--livro-b:#4a3820;--filme-c:#2a1820;--filme-b:#4a2838;
+      --link-c:#181a2e;--link-b:#282c50;--nota-c:#201e18;--nota-b:#383428;
+      --shadow:0 1px 3px rgba(0,0,0,0.3),0 4px 16px rgba(0,0,0,0.2);
+      --shadow-md:0 2px 8px rgba(0,0,0,0.4),0 8px 32px rgba(0,0,0,0.3);
+    }
+    html{scroll-behavior:smooth;}
+    body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh;display:flex;transition:background var(--transition),color var(--transition);overflow-x:hidden;}
+    .sidebar{width:var(--sidebar-w);min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:200;transition:transform var(--transition),background var(--transition);box-shadow:var(--shadow);}
+    .sidebar-logo{padding:24px 20px 20px;border-bottom:1px solid var(--border);}
+    .logo-mark{width:40px;height:40px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--accent-fg);font-weight:900;font-size:18px;letter-spacing:-1px;margin-bottom:10px;}
+    .logo-name{font-size:13px;font-weight:800;color:var(--text);line-height:1.2;}
+    .logo-sub{font-size:11px;color:var(--muted);font-weight:500;margin-top:2px;}
+    .sidebar-nav{flex:1;padding:12px 10px;overflow-y:auto;}
+    .nav-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);padding:12px 10px 6px;}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius-sm);cursor:pointer;font-size:13.5px;font-weight:600;color:var(--text2);transition:all var(--transition);user-select:none;}
+    .nav-item:hover{background:var(--bg2);color:var(--text);}
+    .nav-item.active{background:var(--accent);color:var(--accent-fg);}
+    .nav-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;background:var(--bg2);}
+    .nav-item.active .nav-icon{background:rgba(255,255,255,0.15);}
+    .nav-count{margin-left:auto;font-size:11px;font-weight:700;background:var(--bg2);color:var(--muted);padding:1px 7px;border-radius:20px;min-width:22px;text-align:center;}
+    .nav-item.active .nav-count{background:rgba(255,255,255,0.2);color:var(--accent-fg);}
+    .sidebar-footer{padding:14px 10px;border-top:1px solid var(--border);}
+    .theme-toggle{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;font-weight:600;color:var(--text2);transition:all var(--transition);user-select:none;}
+    .theme-toggle:hover{background:var(--bg2);color:var(--text);}
+    .toggle-pill{width:36px;height:20px;background:var(--border2);border-radius:20px;position:relative;margin-left:auto;transition:background var(--transition);}
+    .toggle-pill::after{content:'';width:14px;height:14px;background:white;border-radius:50%;position:absolute;top:3px;left:3px;transition:transform var(--transition);box-shadow:0 1px 3px rgba(0,0,0,0.2);}
+    [data-theme="dark"] .toggle-pill{background:var(--text);}
+    [data-theme="dark"] .toggle-pill::after{transform:translateX(16px);}
+    .hamburger{display:none;position:fixed;top:14px;left:14px;z-index:300;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);width:38px;height:38px;align-items:center;justify-content:center;cursor:pointer;font-size:18px;box-shadow:var(--shadow);color:var(--text);}
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:150;backdrop-filter:blur(2px);}
+    .main{margin-left:var(--sidebar-w);flex:1;min-height:100vh;display:flex;flex-direction:column;}
+    .topbar{padding:28px 32px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}
+    .page-title{font-size:26px;font-weight:900;color:var(--text);letter-spacing:-0.5px;line-height:1.2;}
+    .page-subtitle{font-size:13px;color:var(--muted);margin-top:3px;font-weight:500;}
+    .clock-box{text-align:right;}
+    .clock-time{font-size:15px;font-weight:800;color:var(--text);}
+    .clock-date{font-size:11px;color:var(--muted);font-weight:500;text-transform:capitalize;}
+    .content{padding:20px 32px 60px;flex:1;}
+    .panel{display:none;}
+    .panel.active{display:block;animation:fadeUp 0.22s ease;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+    .section-actions{display:flex;align-items:center;justify-content:flex-end;margin-bottom:20px;}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:var(--radius-sm);font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;border:none;transition:all var(--transition);line-height:1;}
+    .btn-primary{background:var(--accent);color:var(--accent-fg);}
+    .btn-primary:hover{opacity:0.85;transform:translateY(-1px);box-shadow:var(--shadow-md);}
+    .btn-ghost{background:var(--bg2);color:var(--text2);border:1px solid var(--border);}
+    .btn-ghost:hover{background:var(--border);color:var(--text);}
+    .form-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:24px;box-shadow:var(--shadow);animation:fadeUp 0.18s ease;}
+    .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;}
+    .form-group{display:flex;flex-direction:column;gap:5px;}
+    .form-group.full{grid-column:1/-1;}
+    label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;}
+    input,select,textarea{font-family:var(--font);font-size:13.5px;font-weight:500;background:var(--bg);border:1.5px solid var(--border);color:var(--text);padding:9px 13px;border-radius:var(--radius-sm);outline:none;transition:border-color var(--transition),box-shadow var(--transition);width:100%;}
+    input:focus,select:focus,textarea:focus{border-color:var(--text);box-shadow:0 0 0 3px rgba(26,26,24,0.08);}
+    [data-theme="dark"] input:focus,[data-theme="dark"] select:focus,[data-theme="dark"] textarea:focus{box-shadow:0 0 0 3px rgba(240,236,228,0.1);}
+    textarea{resize:vertical;min-height:90px;}
+    select option{background:var(--surface);}
+    .form-actions{display:flex;gap:8px;margin-top:16px;}
+    .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);transition:transform var(--transition),box-shadow var(--transition),border-color var(--transition);animation:fadeUp 0.2s ease;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden;}
+    .card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--radius) var(--radius) 0 0;}
+    .card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--border2);}
+    .card.done{opacity:0.5;}
+    .card.done .card-title{text-decoration:line-through;color:var(--muted);}
+    #panel-todos .card::before{background:var(--todo-b);}
+    #panel-cronograma .card::before{background:var(--cron-b);}
+    #panel-livros .card::before{background:var(--livro-b);}
+    #panel-filmes .card::before{background:var(--filme-b);}
+    #panel-links .card::before{background:var(--link-b);}
+    #panel-anotacoes .card::before{background:var(--nota-b);}
+    .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+    .card-check{width:20px;height:20px;border:2px solid var(--border2);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all var(--transition);font-size:11px;font-weight:700;}
+    .card-check:hover{border-color:var(--text);}
+    .card-check.checked{background:var(--text);border-color:var(--text);color:var(--bg);}
+    .card-title{font-size:14px;font-weight:700;color:var(--text);flex:1;line-height:1.4;}
+    .card-actions{display:flex;gap:2px;flex-shrink:0;}
+    .icon-btn{background:none;border:none;cursor:pointer;padding:4px 6px;border-radius:6px;color:var(--muted);font-size:13px;transition:all var(--transition);}
+    .icon-btn:hover{background:var(--bg2);color:var(--text);}
+    .icon-btn.del:hover{background:#ffe0e0;color:#c00;}
+    [data-theme="dark"] .icon-btn.del:hover{background:#3a1818;color:#ff6666;}
+    .card-body{font-size:12.5px;color:var(--text2);line-height:1.5;}
+    .card-footer{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px;}
+    .tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap;}
+    .tag-todo{background:var(--todo-c);color:#2a6a2a;border:1px solid var(--todo-b);}
+    .tag-cron{background:var(--cron-c);color:#1a3a6a;border:1px solid var(--cron-b);}
+    .tag-livro{background:var(--livro-c);color:#7a5010;border:1px solid var(--livro-b);}
+    .tag-filme{background:var(--filme-c);color:#7a1840;border:1px solid var(--filme-b);}
+    .tag-link{background:var(--link-c);color:#1a2a7a;border:1px solid var(--link-b);}
+    .tag-nota{background:var(--nota-c);color:#4a3a20;border:1px solid var(--nota-b);}
+    .tag-gray{background:var(--bg2);color:var(--text2);border:1px solid var(--border);}
+    [data-theme="dark"] .tag-todo{color:#88cc88;}
+    [data-theme="dark"] .tag-cron{color:#88aaee;}
+    [data-theme="dark"] .tag-livro{color:#ccaa66;}
+    [data-theme="dark"] .tag-filme{color:#ee88aa;}
+    [data-theme="dark"] .tag-link{color:#8899ee;}
+    [data-theme="dark"] .tag-nota{color:#bbaa88;}
+    .stars{color:#d4a017;font-size:12px;letter-spacing:1px;}
+    .link-url{font-size:11.5px;color:#4a6cf7;text-decoration:none;word-break:break-all;display:block;}
+    .link-url:hover{text-decoration:underline;}
+    .empty-state{grid-column:1/-1;text-align:center;padding:56px 24px;border:2px dashed var(--border);border-radius:var(--radius);color:var(--muted);}
+    .empty-emoji{font-size:36px;display:block;margin-bottom:12px;}
+    .empty-state p{font-size:13px;font-weight:500;line-height:1.8;}
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.35);backdrop-filter:blur(6px);z-index:1000;display:none;align-items:center;justify-content:center;padding:24px;}
+    .modal-overlay.open{display:flex;}
+    .modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px;width:100%;max-width:480px;box-shadow:var(--shadow-md);animation:fadeUp 0.2s ease;max-height:90vh;overflow-y:auto;}
+    .modal-title{font-size:18px;font-weight:800;margin-bottom:20px;color:var(--text);}
+    .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;}
+    #toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:var(--bg);padding:11px 20px;border-radius:var(--radius-sm);font-size:13px;font-weight:700;z-index:9000;opacity:0;transform:translateY(10px);transition:all 0.25s ease;box-shadow:var(--shadow-md);max-width:280px;}
+    #toast.show{opacity:1;transform:translateY(0);}
+    #toast.error{background:#c00;color:#fff;}
+    ::-webkit-scrollbar{width:5px;}
+    ::-webkit-scrollbar-track{background:transparent;}
+    ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:10px;}
+    @media(max-width:768px){
+      .sidebar{transform:translateX(-100%);}
+      .sidebar.open{transform:translateX(0);}
+      .sidebar-overlay.open{display:block;}
+      .hamburger{display:flex;}
+      .main{margin-left:0;}
+      .topbar{padding:60px 18px 0;}
+      .content{padding:16px 18px 60px;}
+      .cards-grid{grid-template-columns:1fr;}
+      .page-title{font-size:20px;}
+    }
+  </style>
+</head>
+<body>
+<button class="hamburger" onclick="toggleSidebar()">☰</button>
+<div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">JL</div>
+    <div class="logo-name">HomeLab</div>
+    <div class="logo-sub">João Lucas</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Organização</div>
+    <div class="nav-item active" onclick="switchPanel('todos',this)">
+      <div class="nav-icon">✅</div>To-Do List<span class="nav-count" id="nc-todos">0</span>
+    </div>
+    <div class="nav-item" onclick="switchPanel('cronograma',this)">
+      <div class="nav-icon">🗓️</div>Cronograma<span class="nav-count" id="nc-cronograma">0</span>
+    </div>
+    <div class="nav-label">Conteúdo</div>
+    <div class="nav-item" onclick="switchPanel('livros',this)">
+      <div class="nav-icon">📚</div>Livros<span class="nav-count" id="nc-livros">0</span>
+    </div>
+    <div class="nav-item" onclick="switchPanel('filmes',this)">
+      <div class="nav-icon">🎬</div>Filmes<span class="nav-count" id="nc-filmes">0</span>
+    </div>
+    <div class="nav-label">Recursos</div>
+    <div class="nav-item" onclick="switchPanel('links',this)">
+      <div class="nav-icon">🔗</div>Guarda-Links<span class="nav-count" id="nc-links">0</span>
+    </div>
+    <div class="nav-item" onclick="switchPanel('anotacoes',this)">
+      <div class="nav-icon">📝</div>Anotações<span class="nav-count" id="nc-anotacoes">0</span>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="theme-toggle" onclick="toggleTheme()">
+      <span id="theme-icon">🌙</span>
+      <span id="theme-label">Modo escuro</span>
+      <div class="toggle-pill"></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="page-title">To-Do List</div>
+      <div class="page-subtitle" id="page-subtitle">Suas tarefas de programação</div>
+    </div>
+    <div class="clock-box">
+      <div class="clock-time" id="clock">--:--</div>
+      <div class="clock-date" id="date-fmt">--</div>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- TODOS -->
+    <div id="panel-todos" class="panel active">
+      <div class="section-actions"><button class="btn btn-primary" onclick="mostrarForm('todos')">+ Nova tarefa</button></div>
+      <div id="form-todos" style="display:none"><div class="form-wrap"><div class="form-grid">
+        <div class="form-group"><label>Título *</label><input id="todo-titulo" placeholder="Ex: Estudar Spring Boot"/></div>
+        <div class="form-group"><label>Prioridade</label><select id="todo-prioridade"><option value="ALTA">🔴 Alta</option><option value="MEDIA" selected>🟡 Média</option><option value="BAIXA">🟢 Baixa</option></select></div>
+        <div class="form-group full"><label>Descrição</label><textarea id="todo-descricao" placeholder="Detalhes..."></textarea></div>
+      </div><div class="form-actions"><button class="btn btn-primary" onclick="criarTodo()">Salvar</button><button class="btn btn-ghost" onclick="esconderForm('todos')">Cancelar</button></div></div></div>
+      <div class="cards-grid" id="list-todos"><div class="empty-state"><span class="empty-emoji">✅</span><p>Nenhuma tarefa ainda.<br>Clique em "+ Nova tarefa" para começar.</p></div></div>
+    </div>
+
+    <!-- CRONOGRAMA -->
+    <div id="panel-cronograma" class="panel">
+      <div class="section-actions"><button class="btn btn-primary" onclick="mostrarForm('cronograma')">+ Novo item</button></div>
+      <div id="form-cronograma" style="display:none"><div class="form-wrap"><div class="form-grid">
+        <div class="form-group"><label>Título *</label><input id="ag-titulo" placeholder="Ex: Revisão de POO"/></div>
+        <div class="form-group"><label>Tipo</label><select id="ag-tipo"><option value="ESTUDO">📚 Estudo</option><option value="REVISAO">🔄 Revisão</option><option value="PROJETO">🏗️ Projeto</option><option value="LEITURA">📖 Leitura</option><option value="EXERCICIO">💪 Exercício</option><option value="OUTRO">⚡ Outro</option></select></div>
+        <div class="form-group"><label>Data e Hora</label><input type="datetime-local" id="ag-datahora"/></div>
+        <div class="form-group full"><label>Descrição</label><textarea id="ag-descricao" placeholder="Detalhes..."></textarea></div>
+      </div><div class="form-actions"><button class="btn btn-primary" onclick="criarAgendamento()">Salvar</button><button class="btn btn-ghost" onclick="esconderForm('cronograma')">Cancelar</button></div></div></div>
+      <div class="cards-grid" id="list-cronograma"><div class="empty-state"><span class="empty-emoji">🗓️</span><p>Nenhum item no cronograma.</p></div></div>
+    </div>
+
+    <!-- LIVROS -->
+    <div id="panel-livros" class="panel">
+      <div class="section-actions"><button class="btn btn-primary" onclick="mostrarForm('livros')">+ Novo livro</button></div>
+      <div id="form-livros" style="display:none"><div class="form-wrap"><div class="form-grid">
+        <div class="form-group"><label>Título *</label><input id="livro-titulo" placeholder="Ex: Clean Code"/></div>
+        <div class="form-group"><label>Autor</label><input id="livro-autor" placeholder="Ex: Robert C. Martin"/></div>
+        <div class="form-group"><label>Categoria</label><input id="livro-categoria" placeholder="Ex: Java, Algoritmos"/></div>
+        <div class="form-group"><label>Status</label><select id="livro-status"><option value="QUERO_LER">📌 Quero ler</option><option value="LENDO">📖 Lendo</option><option value="LIDO">✅ Lido</option><option value="PAUSADO">⏸️ Pausado</option></select></div>
+        <div class="form-group"><label>Nota (1–5)</label><input type="number" id="livro-nota" min="1" max="5" placeholder="5"/></div>
+        <div class="form-group full"><label>Observações</label><textarea id="livro-obs" placeholder="Resumo, aprendizados..."></textarea></div>
+      </div><div class="form-actions"><button class="btn btn-primary" onclick="criarLivro()">Salvar</button><button class="btn btn-ghost" onclick="esconderForm('livros')">Cancelar</button></div></div></div>
+      <div class="cards-grid" id="list-livros"><div class="empty-state"><span class="empty-emoji">📚</span><p>Lista de leitura vazia.</p></div></div>
+    </div>
+
+    <!-- FILMES -->
+    <div id="panel-filmes" class="panel">
+      <div class="section-actions"><button class="btn btn-primary" onclick="mostrarForm('filmes')">+ Novo filme</button></div>
+      <div id="form-filmes" style="display:none"><div class="form-wrap"><div class="form-grid">
+        <div class="form-group"><label>Título *</label><input id="filme-titulo" placeholder="Ex: The Social Network"/></div>
+        <div class="form-group"><label>Gênero</label><input id="filme-genero" placeholder="Ex: Drama, Tech"/></div>
+        <div class="form-group"><label>Plataforma</label><input id="filme-plataforma" placeholder="Ex: Netflix"/></div>
+        <div class="form-group"><label>Status</label><select id="filme-status"><option value="QUERO_VER">📌 Quero ver</option><option value="ASSISTINDO">▶️ Assistindo</option><option value="ASSISTIDO">✅ Assistido</option><option value="PAUSADO">⏸️ Pausado</option></select></div>
+        <div class="form-group"><label>Nota (1–5)</label><input type="number" id="filme-nota" min="1" max="5" placeholder="5"/></div>
+        <div class="form-group full"><label>Observações</label><textarea id="filme-obs" placeholder="Comentários..."></textarea></div>
+      </div><div class="form-actions"><button class="btn btn-primary" onclick="criarFilme()">Salvar</button><button class="btn btn-ghost" onclick="esconderForm('filmes')">Cancelar</button></div></div></div>
+      <div class="cards-grid" id="list-filmes"><div class="empty-state"><span class="empty-emoji">🎬</span><p>Watchlist vazia.</p></div></div>
+    </div>
+
+    <!-- LINKS -->
+    <div id="panel-links" class="panel">
+      <div class="section-actions"><button class="btn btn-primary" onclick="mostrarForm('links')">+ Novo link</button></div>
+      <div id="form-links" style="display:none"><div class="form-wrap"><div class="form-grid">
+        <div class="form-group"><label>Título *</label><input id="link-titulo" placeholder="Ex: Spring Docs"/></div>
+        <div class="form-group"><label>URL *</label><input type="url" id="link-url" placeholder="https://..."/></div>
+        <div class="form-group"><label>Categoria</label><input id="link-categoria" placeholder="Ex: Documentação"/></div>
+        <div class="form-group full"><label>Descrição</label><textarea id="link-desc" placeholder="Por que é útil?"></textarea></div>
+      </div><div class="form-actions"><button class="btn btn-primary" onclick="criarLink()">Salvar</button><button class="btn btn-ghost" onclick="esconderForm('links')">Cancelar</button></div></div></div>
+      <div class="cards-grid" id="list-links"><div class="empty-state"><span class="empty-emoji">🔗</span><p>Sem links salvos.</p></div></div>
+    </div>
+
+    <!-- ANOTAÇÕES -->
+    <div id="panel-anotacoes" class="panel">
+      <div class="section-actions"><button class="btn btn-primary" onclick="mostrarForm('anotacoes')">+ Nova anotação</button></div>
+      <div id="form-anotacoes" style="display:none"><div class="form-wrap"><div class="form-grid">
+        <div class="form-group full"><label>Título *</label><input id="nota-titulo" placeholder="Ex: Conceitos de OOP"/></div>
+        <div class="form-group full"><label>Tags</label><input id="nota-tags" placeholder="Ex: java, oop, herança"/></div>
+        <div class="form-group full"><label>Conteúdo</label><textarea id="nota-conteudo" style="min-height:130px" placeholder="Suas anotações aqui..."></textarea></div>
+      </div><div class="form-actions"><button class="btn btn-primary" onclick="criarAnotacao()">Salvar</button><button class="btn btn-ghost" onclick="esconderForm('anotacoes')">Cancelar</button></div></div></div>
+      <div class="cards-grid" id="list-anotacoes"><div class="empty-state"><span class="empty-emoji">📝</span><p>Sem anotações.</p></div></div>
+    </div>
+
+  </div>
+</main>
+
+<div id="toast"></div>
+<div class="modal-overlay" id="modal-overlay" onclick="fecharModal(event)">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Editar</div>
+    <div id="modal-content"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" id="modal-save-btn">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API='http://localhost:8080/api';
+  const savedTheme=localStorage.getItem('theme')||'light';
+  applyTheme(savedTheme);
+  function applyTheme(t){document.documentElement.setAttribute('data-theme',t);document.getElementById('theme-icon').textContent=t==='dark'?'☀️':'🌙';document.getElementById('theme-label').textContent=t==='dark'?'Modo claro':'Modo escuro';localStorage.setItem('theme',t);}
+  function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');}
+  function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('overlay').classList.toggle('open');}
+  function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('open');}
+  const PAGE_META={todos:{title:'To-Do List',sub:'Suas tarefas de programação'},cronograma:{title:'Cronograma',sub:'Planejamento de estudos'},livros:{title:'Livros',sub:'Lista de leitura'},filmes:{title:'Filmes',sub:'Watchlist'},links:{title:'Guarda-Links',sub:'Recursos salvos'},anotacoes:{title:'Anotações',sub:'Seus registros de aprendizado'}};
+  function updateClock(){const n=new Date();document.getElementById('clock').textContent=n.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});document.getElementById('date-fmt').textContent=n.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'});}
+  updateClock();setInterval(updateClock,10000);
+  function switchPanel(id,el){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));document.getElementById('panel-'+id).classList.add('active');el.classList.add('active');document.getElementById('page-title').textContent=PAGE_META[id].title;document.getElementById('page-subtitle').textContent=PAGE_META[id].sub;closeSidebar();}
+  function mostrarForm(id){document.getElementById('form-'+id).style.display='block';}
+  function esconderForm(id){document.getElementById('form-'+id).style.display='none';}
+  function toast(msg,error=false){const t=document.getElementById('toast');t.textContent=msg;t.className='show'+(error?' error':'');clearTimeout(t._timer);t._timer=setTimeout(()=>t.className='',2800);}
+  async function api(method,path,body){try{const res=await fetch(API+path,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(!res.ok)throw new Error();return method==='DELETE'?true:res.json();}catch{toast('Erro: servidor não responde',true);throw new Error();}}
+  function openModal(title,html,saveFn){document.getElementById('modal-title').textContent=title;document.getElementById('modal-content').innerHTML=html;document.getElementById('modal-save-btn').onclick=saveFn;document.getElementById('modal-overlay').classList.add('open');}
+  function closeModal(){document.getElementById('modal-overlay').classList.remove('open');}
+  function fecharModal(e){if(e.target===document.getElementById('modal-overlay'))closeModal();}
+  function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function stars(n){return n?'★'.repeat(n)+'☆'.repeat(5-n):'';}
+  function fmtDate(dt){if(!dt)return'';return new Date(dt).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});}
+  function setCount(id,n){document.getElementById('nc-'+id).textContent=n;}
+  const PRIOR={ALTA:'🔴 Alta',MEDIA:'🟡 Média',BAIXA:'🟢 Baixa'};
+  const TIPO={ESTUDO:'📚 Estudo',REVISAO:'🔄 Revisão',PROJETO:'🏗️ Projeto',LEITURA:'📖 Leitura',EXERCICIO:'💪 Exercício',OUTRO:'⚡ Outro'};
+  const STLIVRO={QUERO_LER:'📌 Quero ler',LENDO:'📖 Lendo',LIDO:'✅ Lido',PAUSADO:'⏸️ Pausado'};
+  const STFILME={QUERO_VER:'📌 Quero ver',ASSISTINDO:'▶️ Assistindo',ASSISTIDO:'✅ Assistido',PAUSADO:'⏸️ Pausado'};
+
+  async function carregarTodos(){const items=await api('GET','/todos');setCount('todos',items.length);const list=document.getElementById('list-todos');if(!items.length){list.innerHTML=`<div class="empty-state"><span class="empty-emoji">✅</span><p>Nenhuma tarefa ainda.<br>Clique em "+ Nova tarefa" para começar.</p></div>`;return;}list.innerHTML=items.map(t=>`<div class="card ${t.concluido?'done':''}"><div class="card-top"><div class="card-check ${t.concluido?'checked':''}" onclick="toggleTodo(${t.id})">${t.concluido?'✓':''}</div><div class="card-title">${esc(t.titulo)}</div><div class="card-actions"><button class="icon-btn" onclick="editarTodo(${t.id})">✎</button><button class="icon-btn del" onclick="deletarTodo(${t.id})">✕</button></div></div>${t.descricao?`<div class="card-body">${esc(t.descricao)}</div>`:''}<div class="card-footer"><span class="tag tag-todo">${PRIOR[t.prioridade]||t.prioridade}</span><span class="tag tag-gray">${fmtDate(t.dataCriacao)}</span></div></div>`).join('');}
+  async function criarTodo(){const titulo=document.getElementById('todo-titulo').value.trim();if(!titulo){toast('Título obrigatório',true);return;}await api('POST','/todos',{titulo,descricao:document.getElementById('todo-descricao').value,prioridade:document.getElementById('todo-prioridade').value});['todo-titulo','todo-descricao'].forEach(id=>document.getElementById(id).value='');esconderForm('todos');toast('Tarefa adicionada! ✅');carregarTodos();}
+  async function toggleTodo(id){await api('PATCH',`/todos/${id}/toggle`);carregarTodos();}
+  async function deletarTodo(id){if(!confirm('Deletar esta tarefa?'))return;await api('DELETE',`/todos/${id}`);toast('Removida');carregarTodos();}
+  async function editarTodo(id){const items=await api('GET','/todos');const t=items.find(x=>x.id===id);openModal('Editar Tarefa',`<div class="form-grid"><div class="form-group full"><label>Título</label><input id="e-titulo" value="${esc(t.titulo)}"/></div><div class="form-group"><label>Prioridade</label><select id="e-prior"><option value="ALTA" ${t.prioridade==='ALTA'?'selected':''}>🔴 Alta</option><option value="MEDIA" ${t.prioridade==='MEDIA'?'selected':''}>🟡 Média</option><option value="BAIXA" ${t.prioridade==='BAIXA'?'selected':''}>🟢 Baixa</option></select></div><div class="form-group full"><label>Descrição</label><textarea id="e-desc">${esc(t.descricao||'')}</textarea></div></div>`,async()=>{await api('PUT',`/todos/${id}`,{titulo:document.getElementById('e-titulo').value,prioridade:document.getElementById('e-prior').value,descricao:document.getElementById('e-desc').value,concluido:t.concluido});closeModal();toast('Atualizado! ✅');carregarTodos();});}
+
+  async function carregarCronograma(){const items=await api('GET','/agendamentos');setCount('cronograma',items.length);const list=document.getElementById('list-cronograma');if(!items.length){list.innerHTML=`<div class="empty-state"><span class="empty-emoji">🗓️</span><p>Nenhum item no cronograma.</p></div>`;return;}list.innerHTML=items.map(a=>`<div class="card ${a.concluido?'done':''}"><div class="card-top"><div class="card-check ${a.concluido?'checked':''}" onclick="toggleAg(${a.id})">${a.concluido?'✓':''}</div><div class="card-title">${esc(a.titulo)}</div><div class="card-actions"><button class="icon-btn del" onclick="deletarAg(${a.id})">✕</button></div></div>${a.descricao?`<div class="card-body">${esc(a.descricao)}</div>`:''}<div class="card-footer"><span class="tag tag-cron">${TIPO[a.tipo]||a.tipo}</span>${a.dataHora?`<span class="tag tag-gray">${fmtDate(a.dataHora)}</span>`:''}</div></div>`).join('');}
+  async function criarAgendamento(){const titulo=document.getElementById('ag-titulo').value.trim();if(!titulo){toast('Título obrigatório',true);return;}const dh=document.getElementById('ag-datahora').value;await api('POST','/agendamentos',{titulo,descricao:document.getElementById('ag-descricao').value,tipo:document.getElementById('ag-tipo').value,dataHora:dh?dh+':00':null});document.getElementById('ag-titulo').value='';document.getElementById('ag-descricao').value='';esconderForm('cronograma');toast('Agendamento criado! 🗓️');carregarCronograma();}
+  async function toggleAg(id){await api('PATCH',`/agendamentos/${id}/toggle`);carregarCronograma();}
+  async function deletarAg(id){if(!confirm('Deletar?'))return;await api('DELETE',`/agendamentos/${id}`);toast('Removido');carregarCronograma();}
+
+  async function carregarLivros(){const items=await api('GET','/livros');setCount('livros',items.length);const list=document.getElementById('list-livros');if(!items.length){list.innerHTML=`<div class="empty-state"><span class="empty-emoji">📚</span><p>Lista de leitura vazia.</p></div>`;return;}list.innerHTML=items.map(l=>`<div class="card"><div class="card-top"><div class="card-title">${esc(l.titulo)}</div><div class="card-actions"><button class="icon-btn del" onclick="deletarLivro(${l.id})">✕</button></div></div>${l.autor?`<div class="card-body">por ${esc(l.autor)}</div>`:''}<div class="card-footer"><span class="tag tag-livro">${STLIVRO[l.status]||l.status}</span>${l.categoria?`<span class="tag tag-gray">${esc(l.categoria)}</span>`:''} ${l.nota?`<span class="stars">${stars(l.nota)}</span>`:''}</div>${l.observacoes?`<div class="card-body" style="margin-top:4px;font-size:12px">${esc(l.observacoes)}</div>`:''}</div>`).join('');}
+  async function criarLivro(){const titulo=document.getElementById('livro-titulo').value.trim();if(!titulo){toast('Título obrigatório',true);return;}await api('POST','/livros',{titulo,autor:document.getElementById('livro-autor').value,categoria:document.getElementById('livro-categoria').value,status:document.getElementById('livro-status').value,nota:parseInt(document.getElementById('livro-nota').value)||null,observacoes:document.getElementById('livro-obs').value});['livro-titulo','livro-autor','livro-categoria','livro-nota','livro-obs'].forEach(id=>document.getElementById(id).value='');esconderForm('livros');toast('Livro adicionado! 📚');carregarLivros();}
+  async function deletarLivro(id){if(!confirm('Deletar?'))return;await api('DELETE',`/livros/${id}`);toast('Removido');carregarLivros();}
+
+  async function carregarFilmes(){const items=await api('GET','/filmes');setCount('filmes',items.length);const list=document.getElementById('list-filmes');if(!items.length){list.innerHTML=`<div class="empty-state"><span class="empty-emoji">🎬</span><p>Watchlist vazia.</p></div>`;return;}list.innerHTML=items.map(f=>`<div class="card"><div class="card-top"><div class="card-title">${esc(f.titulo)}</div><div class="card-actions"><button class="icon-btn del" onclick="deletarFilme(${f.id})">✕</button></div></div><div class="card-footer"><span class="tag tag-filme">${STFILME[f.status]||f.status}</span>${f.genero?`<span class="tag tag-gray">${esc(f.genero)}</span>`:''} ${f.plataforma?`<span class="tag tag-gray">${esc(f.plataforma)}</span>`:''} ${f.nota?`<span class="stars">${stars(f.nota)}</span>`:''}</div>${f.observacoes?`<div class="card-body">${esc(f.observacoes)}</div>`:''}</div>`).join('');}
+  async function criarFilme(){const titulo=document.getElementById('filme-titulo').value.trim();if(!titulo){toast('Título obrigatório',true);return;}await api('POST','/filmes',{titulo,genero:document.getElementById('filme-genero').value,plataforma:document.getElementById('filme-plataforma').value,status:document.getElementById('filme-status').value,nota:parseInt(document.getElementById('filme-nota').value)||null,observacoes:document.getElementById('filme-obs').value});document.getElementById('filme-titulo').value='';esconderForm('filmes');toast('Filme adicionado! 🎬');carregarFilmes();}
+  async function deletarFilme(id){if(!confirm('Deletar?'))return;await api('DELETE',`/filmes/${id}`);toast('Removido');carregarFilmes();}
+
+  async function carregarLinks(){const items=await api('GET','/links');setCount('links',items.length);const list=document.getElementById('list-links');if(!items.length){list.innerHTML=`<div class="empty-state"><span class="empty-emoji">🔗</span><p>Sem links salvos.</p></div>`;return;}list.innerHTML=items.map(l=>`<div class="card"><div class="card-top"><div class="card-title">${esc(l.titulo)}</div><div class="card-actions"><button class="icon-btn del" onclick="deletarLink(${l.id})">✕</button></div></div><a class="link-url" href="${esc(l.url)}" target="_blank">${esc(l.url)}</a>${l.descricao?`<div class="card-body">${esc(l.descricao)}</div>`:''}<div class="card-footer">${l.categoria?`<span class="tag tag-link">${esc(l.categoria)}</span>`:''}<span class="tag tag-gray">${fmtDate(l.dataSalvo)}</span></div></div>`).join('');}
+  async function criarLink(){const titulo=document.getElementById('link-titulo').value.trim();const url=document.getElementById('link-url').value.trim();if(!titulo||!url){toast('Título e URL obrigatórios',true);return;}await api('POST','/links',{titulo,url,categoria:document.getElementById('link-categoria').value,descricao:document.getElementById('link-desc').value});['link-titulo','link-url','link-categoria','link-desc'].forEach(id=>document.getElementById(id).value='');esconderForm('links');toast('Link salvo! 🔗');carregarLinks();}
+  async function deletarLink(id){if(!confirm('Deletar?'))return;await api('DELETE',`/links/${id}`);toast('Removido');carregarLinks();}
+
+  async function carregarAnotacoes(){const items=await api('GET','/anotacoes');setCount('anotacoes',items.length);const list=document.getElementById('list-anotacoes');if(!items.length){list.innerHTML=`<div class="empty-state"><span class="empty-emoji">📝</span><p>Sem anotações.</p></div>`;return;}list.innerHTML=items.map(a=>`<div class="card"><div class="card-top"><div class="card-title">${esc(a.titulo)}</div><div class="card-actions"><button class="icon-btn" onclick="editarAnotacao(${a.id})">✎</button><button class="icon-btn del" onclick="deletarAnotacao(${a.id})">✕</button></div></div>${a.conteudo?`<div class="card-body">${esc(a.conteudo.substring(0,140))}${a.conteudo.length>140?'…':''}</div>`:''}<div class="card-footer">${(a.tags||'').split(',').filter(Boolean).map(t=>`<span class="tag tag-nota">${esc(t.trim())}</span>`).join('')}<span class="tag tag-gray">${fmtDate(a.dataEdicao)}</span></div></div>`).join('');}
+  async function criarAnotacao(){const titulo=document.getElementById('nota-titulo').value.trim();if(!titulo){toast('Título obrigatório',true);return;}await api('POST','/anotacoes',{titulo,tags:document.getElementById('nota-tags').value,conteudo:document.getElementById('nota-conteudo').value});['nota-titulo','nota-tags','nota-conteudo'].forEach(id=>document.getElementById(id).value='');esconderForm('anotacoes');toast('Anotação salva! 📝');carregarAnotacoes();}
+  async function editarAnotacao(id){const items=await api('GET','/anotacoes');const a=items.find(x=>x.id===id);openModal('Editar Anotação',`<div class="form-grid"><div class="form-group full"><label>Título</label><input id="e-titulo" value="${esc(a.titulo)}"/></div><div class="form-group full"><label>Tags</label><input id="e-tags" value="${esc(a.tags||'')}"/></div><div class="form-group full"><label>Conteúdo</label><textarea id="e-conteudo" style="min-height:140px">${esc(a.conteudo||'')}</textarea></div></div>`,async()=>{await api('PUT',`/anotacoes/${id}`,{titulo:document.getElementById('e-titulo').value,tags:document.getElementById('e-tags').value,conteudo:document.getElementById('e-conteudo').value});closeModal();toast('Anotação atualizada! 📝');carregarAnotacoes();});}
+  async function deletarAnotacao(id){if(!confirm('Deletar?'))return;await api('DELETE',`/anotacoes/${id}`);toast('Removido');carregarAnotacoes();}
+
+  Promise.all([carregarTodos(),carregarCronograma(),carregarLivros(),carregarFilmes(),carregarLinks(),carregarAnotacoes()]);
+</script>
+</body>
+</html>
